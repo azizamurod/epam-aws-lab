@@ -7,7 +7,8 @@ variable "aws_region" {
 variable "my_ip" {
   description = "Your public IP with /32"
   type        = string
-  default     = "144.124.192.219/32"
+#   default     = "144.124.192.219/32"
+  default     = "144.124.196.44/32"
 }
 
 variable "public_key_path" {

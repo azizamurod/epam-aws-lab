@@ -1,7 +1,7 @@
 resource "aws_launch_template" "ghost" {
   name = "ghost"
 
-  image_id      = data.aws_ami.amazon_linux.id
+  image_id = data.aws_ami.amazon_linux.id
   instance_type = "t2.micro"
 
   key_name = aws_key_pair.ghost.key_name
@@ -15,7 +15,7 @@ resource "aws_launch_template" "ghost" {
   }
 
   user_data = base64encode(
-    templatefile("${path.module}/userdata.sh.tpl", {
+    templatefile("${path.module}/userdata-fixed.sh.tpl", {
       alb_dns_name = aws_lb.ghost.dns_name
     })
   )
