@@ -1,0 +1,42 @@
+1. Updated system dependencies
+   
+   Installed all required packages (git, gcc-c++, make, tar, xz, amazon-efs-utils) so Ghost can install successfully.
+
+2. Changed Node.js installation
+
+   Replaced the NodeSource repository with a manual installation of Node.js 14.21.3 because the NodeSource method was unreliable on Amazon Linux 2.
+
+3. Pinned Ghost CLI version
+   
+   Changed ghost-cli@latest to ghost-cli@1.24.0 to ensure compatibility with Ghost 4.12.1.
+
+4. Made the script idempotent
+
+   Added checks so the script doesn't recreate the user, reinstall Node.js, or reinstall Ghost every time a new EC2 instance launches.
+
+5. Fixed PATH for Ghost commands
+
+   Added the correct PATH so Ghost can always find the manually installed Node.js binaries.
+
+6. Improved EFS integration
+
+   Mounted EFS at /home/ghost_user/content and configured Ghost to use that directory for persistent data.
+
+7. Initialized EFS directories
+
+   Automatically created required folders like data, images, themes, logs, and adapters because a new EFS volume is empty.
+
+8. Copied the default Casper theme
+
+   Copied the built-in Casper theme into EFS on the first boot to prevent the "The currently active theme 'casper' is missing" error.
+
+9. Fixed file permissions
+
+   Changed ownership of the EFS content directory to ghost_user so Ghost can create the SQLite database and write files.
+
+10. Added a startup health check
+
+   Waited until Ghost responded on port 2368 before finishing cloud-init, ensuring the EC2 instance became healthy behind the ALB.
+
+
+I updated the user data script by using a fixed Node.js and Ghost CLI version, adding checks so existing components aren't installed again, correctly mounting and preparing the EFS storage, copying the default Casper theme, fixing permissions, and adding a health check to ensure Ghost starts successfully before the EC2 instance is considered ready by the Application Load Balancer.
