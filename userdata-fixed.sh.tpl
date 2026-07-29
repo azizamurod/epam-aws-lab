@@ -3,8 +3,18 @@
 exec > >(tee /var/log/cloud-init-output.log | logger -t user-data -s 2>/dev/console) 2>&1
 
 LB_DNS_NAME='${alb_dns_name}'
+DB_HOST='${db_endpoint}'
+
+SSM_DB_PASSWORD="/ghost/dbpassw"
 
 REGION=$(curl -s http://169.254.169.254/latest/meta-data/placement/availability-zone | sed 's/[a-z]$//')
+
+DB_PASSWORD=$(aws ssm get-parameter \
+    --name "$SSM_DB_PASSWORD" \
+    --with-decryption \
+    --query Parameter.Value \
+    --region "$REGION" \
+    --output text)
 
 EFS_ID=$(aws efs describe-file-systems \
   --query 'FileSystems[?Name==`ghost_content`].FileSystemId' \
@@ -63,6 +73,15 @@ if [ ! -d "/home/ghost_user/versions/4.12.1" ]; then
 fi
 
 ###############################################################################
+# Install MySQL driver
+###############################################################################
+
+cd /home/ghost_user/current
+
+sudo -u ghost_user env PATH=/usr/local/bin:/usr/bin:/bin \
+    npm install mysql2
+
+###############################################################################
 # Stop Ghost
 ###############################################################################
 
@@ -116,9 +135,13 @@ cat >/home/ghost_user/config.development.json <<EOF
     "port": 2368
   },
   "database": {
-    "client": "sqlite3",
+    "client": "mysql",
     "connection": {
-      "filename": "/home/ghost_user/content/data/ghost-local.db"
+      "host": "$${DB_HOST}",
+      "port": 3306,
+      "user": "ghost",
+      "password": "$${DB_PASSWORD}",
+      "database": "ghost"
     }
   },
   "mail": {

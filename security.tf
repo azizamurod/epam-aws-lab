@@ -186,3 +186,40 @@ resource "aws_security_group_rule" "efs_egress_vpc" {
 }
 
 
+# lab3
+
+resource "aws_security_group" "mysql" {
+  name        = "mysql"
+  description = "defines access to ghost db"
+  vpc_id      = aws_vpc.cloudx.id
+
+  tags = {
+    Name = "mysql"
+  }
+}
+
+resource "aws_security_group_rule" "mysql_ingress_ec2" {
+  type              = "ingress"
+  security_group_id = aws_security_group.mysql.id
+
+  description = "port=3306, source_security_group={ec2_pool}, protocol=tcp"
+
+  from_port = 3306
+  to_port   = 3306
+  protocol  = "tcp"
+
+  source_security_group_id = aws_security_group.ec2_pool.id
+}
+
+resource "aws_security_group_rule" "mysql_egress_all" {
+  type              = "egress"
+  security_group_id = aws_security_group.mysql.id
+
+  description = "allows any destination"
+
+  from_port = 0
+  to_port   = 0
+  protocol  = "-1"
+
+  cidr_blocks = ["0.0.0.0/0"]
+}
