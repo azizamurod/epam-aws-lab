@@ -328,3 +328,14 @@ resource "aws_security_group_rule" "vpce_from_fargate" {
 
   source_security_group_id = aws_security_group.fargate_pool.id
 }
+
+resource "aws_security_group_rule" "alb_egress_fargate" {
+  type              = "egress"
+  security_group_id = aws_security_group.alb.id
+
+  from_port = 2368
+  to_port   = 2368
+  protocol  = "tcp"
+
+  source_security_group_id = aws_security_group.fargate_pool.id
+}

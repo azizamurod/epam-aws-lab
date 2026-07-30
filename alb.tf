@@ -43,7 +43,9 @@ resource "aws_lb_listener" "http" {
   default_action {
     type = "forward"
 
-    target_group_arn = aws_lb_target_group.ghost.arn
+    # target_group_arn = aws_lb_target_group.ghost.arn
+    target_group_arn = aws_lb_target_group.ghost_fargate.arn
+
     # forward {
 
     #   target_group {
@@ -70,11 +72,20 @@ resource "aws_lb_target_group" "ghost_fargate" {
   vpc_id = aws_vpc.cloudx.id
 
   health_check {
+    enabled             = true
+    protocol            = "HTTP"
+    port                = "traffic-port"
     path                = "/"
+
     matcher             = "200-399"
+
+    interval            = 60
+    timeout             = 10
     healthy_threshold   = 2
-    unhealthy_threshold = 2
+    unhealthy_threshold = 10
   }
+
+  deregistration_delay = 30
 
   tags = {
     Name = "ghost-fargate"
