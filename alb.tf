@@ -44,20 +44,20 @@ resource "aws_lb_listener" "http" {
     type = "forward"
 
     # target_group_arn = aws_lb_target_group.ghost.arn
-    target_group_arn = aws_lb_target_group.ghost_fargate.arn
+    # target_group_arn = aws_lb_target_group.ghost_fargate.arn
 
-    # forward {
+    forward {
 
-    #   target_group {
-    #     arn    = aws_lb_target_group.ghost.arn
-    #     weight = 100
-    #   }
+      target_group {
+        arn    = aws_lb_target_group.ghost.arn
+        weight = 50
+      }
 
-    #   target_group {
-    #     arn    = aws_lb_target_group.ghost_fargate.arn
-    #     weight = 0
-    #   }
-    # }
+      target_group {
+        arn    = aws_lb_target_group.ghost_fargate.arn
+        weight = 50
+      }
+    }
   }
 }
 
