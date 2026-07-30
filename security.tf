@@ -223,3 +223,90 @@ resource "aws_security_group_rule" "mysql_egress_all" {
 
   cidr_blocks = ["0.0.0.0/0"]
 }
+
+# lab 4
+
+###############################################################################
+# Security Group - ECS Fargate
+###############################################################################
+
+
+resource "aws_security_group" "fargate_pool" {
+  name        = "fargate_pool"
+  description = "Allows access for Fargate tasks"
+  vpc_id      = aws_vpc.cloudx.id
+
+  ingress {
+    description     = "Ghost from ALB"
+    from_port       = 2368
+    to_port         = 2368
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
+  }
+
+  ingress {
+    description     = "EFS"
+    from_port       = 2049
+    to_port         = 2049
+    protocol        = "tcp"
+    security_groups = [aws_security_group.efs.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "fargate_pool"
+  }
+}
+
+resource "aws_security_group_rule" "efs_from_fargate" {
+  type                     = "ingress"
+  from_port                = 2049
+  to_port                  = 2049
+  protocol                 = "tcp"
+  security_group_id        = aws_security_group.efs.id
+  source_security_group_id = aws_security_group.fargate_pool.id
+}
+
+resource "aws_security_group_rule" "mysql_from_fargate" {
+  type                     = "ingress"
+  from_port                = 3306
+  to_port                  = 3306
+  protocol                 = "tcp"
+  security_group_id        = aws_security_group.mysql.id
+  source_security_group_id = aws_security_group.fargate_pool.id
+}
+
+###############################################################################
+# VPC Endpoints Security Group
+###############################################################################
+
+resource "aws_security_group" "vpc_endpoint" {
+  name        = "vpc_endpoint"
+  description = "Allows HTTPS from Fargate tasks"
+  vpc_id      = aws_vpc.cloudx.id
+
+  ingress {
+    description     = "HTTPS from Fargate"
+    from_port       = 443
+    to_port         = 443
+    protocol        = "tcp"
+    security_groups = [aws_security_group.fargate_pool.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "vpc_endpoint"
+  }
+}

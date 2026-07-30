@@ -65,3 +65,31 @@ variable "db_subnets" {
     }
   }
 }
+
+# lab4
+
+variable "ecs_subnets" {
+  description = "Private subnets for ECS Fargate"
+
+  type = map(object({
+    cidr = string
+    az   = string
+  }))
+
+  default = {
+    private_a = {
+      cidr = "10.10.10.0/24"
+      az   = "us-east-1a"
+    }
+
+    private_b = {
+      cidr = "10.10.11.0/24"
+      az   = "us-east-1b"
+    }
+
+    private_c = {
+      cidr = "10.10.12.0/24"
+      az   = "us-east-1c"
+    }
+  }
+}

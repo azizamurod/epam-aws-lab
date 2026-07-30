@@ -43,6 +43,39 @@ resource "aws_lb_listener" "http" {
   default_action {
     type = "forward"
 
-    target_group_arn = aws_lb_target_group.ghost.arn
+    forward {
+
+      target_group {
+        arn    = aws_lb_target_group.ghost.arn
+        weight = 100
+      }
+
+      target_group {
+        arn    = aws_lb_target_group.ghost_fargate.arn
+        weight = 0
+      }
+    }
+  }
+}
+
+# lab 4
+
+resource "aws_lb_target_group" "ghost_fargate" {
+  name        = "ghost-fargate"
+  port        = 2368
+  protocol    = "HTTP"
+  target_type = "ip"
+
+  vpc_id = aws_vpc.cloudx.id
+
+  health_check {
+    path                = "/"
+    matcher             = "200-399"
+    healthy_threshold   = 2
+    unhealthy_threshold = 2
+  }
+
+  tags = {
+    Name = "ghost-fargate"
   }
 }

@@ -78,3 +78,25 @@ resource "aws_route_table_association" "private_db" {
   subnet_id      = each.value.id
   route_table_id = aws_route_table.private_rt.id
 }
+
+# lab4
+
+resource "aws_subnet" "ecs_private" {
+  for_each = var.ecs_subnets
+
+  vpc_id            = aws_vpc.cloudx.id
+  cidr_block        = each.value.cidr
+  availability_zone = each.value.az
+
+  tags = {
+    Name = each.key
+  }
+}
+
+resource "aws_route_table_association" "ecs_private" {
+  for_each = aws_subnet.ecs_private
+
+  subnet_id      = each.value.id
+  route_table_id = aws_route_table.private_rt.id
+}
+
