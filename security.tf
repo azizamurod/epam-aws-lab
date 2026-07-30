@@ -287,17 +287,9 @@ resource "aws_security_group_rule" "mysql_from_fargate" {
 ###############################################################################
 
 resource "aws_security_group" "vpc_endpoint" {
-  name        = "vpc_endpoint"
-  description = "Allows HTTPS from Fargate tasks"
+  name_prefix = "vpc_endpoint"
+  description = "Allows HTTPS from EC2 and Fargate"
   vpc_id      = aws_vpc.cloudx.id
-
-  ingress {
-    description     = "HTTPS from Fargate"
-    from_port       = 443
-    to_port         = 443
-    protocol        = "tcp"
-    security_groups = [aws_security_group.fargate_pool.id]
-  }
 
   egress {
     from_port   = 0
@@ -306,7 +298,33 @@ resource "aws_security_group" "vpc_endpoint" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  lifecycle {
+    create_before_destroy = true
+  }
+
   tags = {
     Name = "vpc_endpoint"
   }
+}
+
+resource "aws_security_group_rule" "vpce_from_ec2" {
+  type                     = "ingress"
+  security_group_id        = aws_security_group.vpc_endpoint.id
+
+  from_port = 443
+  to_port   = 443
+  protocol  = "tcp"
+
+  source_security_group_id = aws_security_group.ec2_pool.id
+}
+
+resource "aws_security_group_rule" "vpce_from_fargate" {
+  type                     = "ingress"
+  security_group_id        = aws_security_group.vpc_endpoint.id
+
+  from_port = 443
+  to_port   = 443
+  protocol  = "tcp"
+
+  source_security_group_id = aws_security_group.fargate_pool.id
 }

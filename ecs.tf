@@ -1,111 +1,111 @@
-resource "aws_ecs_cluster" "ghost" {
+# resource "aws_ecs_cluster" "ghost" {
 
-  name = "ghost"
+#   name = "ghost"
 
-  setting {
-    name  = "containerInsights"
-    value = "enabled"
-  }
-}
+#   setting {
+#     name  = "containerInsights"
+#     value = "enabled"
+#   }
+# }
 
-resource "aws_ecs_task_definition" "ghost" {
+# resource "aws_ecs_task_definition" "ghost" {
 
-  family                   = "task_def_ghost"
-  requires_compatibilities = ["FARGATE"]
+#   family                   = "task_def_ghost"
+#   requires_compatibilities = ["FARGATE"]
 
-  network_mode = "awsvpc"
+#   network_mode = "awsvpc"
 
-  cpu    = "256"
-  memory = "1024"
+#   cpu    = "256"
+#   memory = "1024"
 
-  execution_role_arn = aws_iam_role.ghost_ecs.arn
-  task_role_arn      = aws_iam_role.ghost_ecs.arn
+#   execution_role_arn = aws_iam_role.ghost_ecs.arn
+#   task_role_arn      = aws_iam_role.ghost_ecs.arn
 
-  container_definitions = jsonencode([
-    {
-      name      = "ghost_container"
-      image     = "${aws_ecr_repository.ghost.repository_url}:4.12.1"
-      essential = true
+#   container_definitions = jsonencode([
+#     {
+#       name      = "ghost_container"
+#       image     = "${aws_ecr_repository.ghost.repository_url}:4.12.1"
+#       essential = true
 
-      portMappings = [
-        {
-          containerPort = 2368
-          hostPort      = 2368
-        }
-      ]
+#       portMappings = [
+#         {
+#           containerPort = 2368
+#           hostPort      = 2368
+#         }
+#       ]
 
-      mountPoints = [
-        {
-          sourceVolume  = "ghost_volume"
-          containerPath = "/var/lib/ghost/content"
-        }
-      ]
+#       mountPoints = [
+#         {
+#           sourceVolume  = "ghost_volume"
+#           containerPath = "/var/lib/ghost/content"
+#         }
+#       ]
 
-      environment = [
-        {
-          name  = "database__client"
-          value = "mysql"
-        },
-        {
-          name  = "database__connection__host"
-          value = aws_db_instance.ghost.address
-        },
-        {
-          name  = "database__connection__user"
-          value = "ghost"
-        },
-        {
-          name  = "database__connection__password"
-          value = data.aws_ssm_parameter.db_password.value
-        },
-        {
-          name  = "database__connection__database"
-          value = "ghost"
-        }
-      ]
-    }
-  ])
+#       environment = [
+#         {
+#           name  = "database__client"
+#           value = "mysql"
+#         },
+#         {
+#           name  = "database__connection__host"
+#           value = aws_db_instance.ghost.address
+#         },
+#         {
+#           name  = "database__connection__user"
+#           value = "ghost"
+#         },
+#         {
+#           name  = "database__connection__password"
+#           value = aws_ssm_parameter.db_password.value
+#         },
+#         {
+#           name  = "database__connection__database"
+#           value = "ghost"
+#         }
+#       ]
+#     }
+#   ])
 
-  volume {
-    name = "ghost_volume"
+#   volume {
+#     name = "ghost_volume"
 
-    efs_volume_configuration {
-      file_system_id = aws_efs_file_system.ghost_content.id
+#     efs_volume_configuration {
+#       file_system_id = aws_efs_file_system.ghost_content.id
 
-      transit_encryption = "ENABLED"
-    }
-  }
-}
+#       transit_encryption = "ENABLED"
+#     }
+#   }
+# }
 
-resource "aws_ecs_service" "ghost" {
+# resource "aws_ecs_service" "ghost" {
 
-  name            = "ghost"
-  cluster         = aws_ecs_cluster.ghost.id
-  task_definition = aws_ecs_task_definition.ghost.arn
+#   name            = "ghost"
+#   cluster         = aws_ecs_cluster.ghost.id
+#   task_definition = aws_ecs_task_definition.ghost.arn
 
-  desired_count = 1
-  launch_type   = "FARGATE"
+#   desired_count = 1
+#   launch_type   = "FARGATE"
 
-  network_configuration {
-    assign_public_ip = false
+#   network_configuration {
+#     assign_public_ip = false
 
-    subnets = [
-      for subnet in aws_subnet.ecs_private : subnet.id
-    ]
+#     subnets = [
+#       for subnet in aws_subnet.ecs_private : subnet.id
+#     ]
 
-    security_groups = [
-      aws_security_group.fargate_pool.id
-    ]
-  }
+#     security_groups = [
+#       aws_security_group.fargate_pool.id
+#     ]
+#   }
 
-  load_balancer {
-    target_group_arn = aws_lb_target_group.ghost_fargate.arn
+#   load_balancer {
+#     target_group_arn = aws_lb_target_group.ghost_fargate.arn
 
-    container_name = "ghost_container"
-    container_port = 2368
-  }
+#     container_name = "ghost_container"
+#     container_port = 2368
+#   }
 
-  depends_on = [
-    aws_lb_listener.http
-  ]
-}
+#   depends_on = [
+#     aws_lb_listener.http
+#   ]
+# }

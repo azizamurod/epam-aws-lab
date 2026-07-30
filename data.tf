@@ -14,7 +14,3 @@ data "aws_ami" "amazon_linux" {
   }
 }
 
-data "aws_ssm_parameter" "db_password" {
-  name            = "/ghost/dbpassw"
-  with_decryption = true
-}
